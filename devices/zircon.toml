@@ -1,4 +1,4 @@
-# Initial port based on the two stock images supplied for zircon.
+# Recovery and vendor configuration from OS3.0.305.0.WNOCNXM.
 # See docs/ZIRCON.zh-CN.md for evidence and the remaining hardware checks.
 [device]
 codename = "zircon"
@@ -29,13 +29,75 @@ fastest_refresh = false
 [modules]
 sources = ["vendor_boot", "vendor_dlkm", "vendor", "system_dlkm"]
 # modules.load.recovery already loads the N16U panel, mediatek-drm,
-# goodix_core, xiaomi_touch and regulator-vibrator. No pearl-specific
-# haptic or WLAN module is requested by this initial port.
+# goodix_core, xiaomi_touch, tee and mitee. Load connectivity on demand.
 load = []
 
 [partitions]
 # fstab.mt6886 mounts this at /mnt/vendor/persist.
 mounted = ["persist"]
+
+# vendor/etc/init/tee-supplicant.rc sets these on fs. The recovery
+# already loads tee.ko and mitee.ko but does not run that init script.
+[properties]
+"ro.hardware.gatekeeper" = "mitee"
+"vendor.teefs_state" = "ready"
+
+# Recovery creates this parent while mounting persist. Both system and
+# wifi must be able to traverse it, as in vendor/etc/init/hw/init.mt6886.rc.
+[[owners]]
+user = "root"
+group = "root"
+mode = 0o775
+paths = ["/mnt/vendor"]
+
+[[owners]]
+user = "system"
+group = "system"
+mode = 0o660
+paths = ["/dev/tee0", "/dev/teepriv0", "/dev/rpmb0", "/dev/mmcblk0rpmb", "/dev/0:0:0:49476", "/dev/ufs-bsg0"]
+
+# Start the TEE before the keymint and gatekeeper services discovered
+# from the installed system's scripts and VINTF manifests.
+[[service]]
+path = "/vendor/bin/tee-supplicant"
+libraries = ["/system/lib64", "/vendor/lib64"]
+user = "system"
+groups = ["system", "secure_element", "nfc"]
+capabilities = ["SYS_RAWIO"]
+
+# The assistant waits for wmtWifi and writes the calibration from nvdata.
+[[service]]
+path = "/vendor/bin/wlan_assistant"
+libraries = ["/vendor/lib64/vndk", "/system/lib64", "/vendor/lib64"]
+user = "wifi"
+groups = ["system", "gps", "inet"]
+
+[wlan]
+# modules.dep brings in wmt_chrdev_wifi_connac2 and connfem.
+modules = ["wlan_drv_gen4m_6886"]
+nodes = [{ user = "wifi", group = "wifi", mode = 0o660, paths = ["/dev/wmtWifi"] }]
+mounts = [{ partition = "nvdata", at = "/mnt/vendor/nvdata" }]
+settings = { property = "vendor.mtk.nvram.ready", value = "1" }
+writes = [{ path = "/dev/wmtWifi", value = "1" }]
+attempts = 5
+interface = "wlan0"
+supplicant = "/vendor/bin/hw/wpa_supplicant"
+libraries = ["/vendor/lib64/vndk", "/system/lib64", "/vendor/lib64"]
+service = "android.hardware.wifi.supplicant.ISupplicant/default"
+probe = "http://connect.rom.miui.com/generate_204"
+
+# init.wlan_drv.rc waits for the one-shot loader before loading WLAN.
+[wlan.loader]
+modules = ["conninfra"]
+nodes = [{ user = "system", group = "system", mode = 0o660, paths = ["/dev/conninfra_dev"] }]
+ready = { property = "vendor.connsys.driver.ready", value = "yes" }
+
+[wlan.loader.service]
+path = "/vendor/bin/conninfra_loader"
+libraries = ["/system/lib64", "/vendor/lib64"]
+user = "system"
+groups = ["system"]
+oneshot = true
 
 [stock]
 version = "OS3.0.305.0.WNOCNXM"

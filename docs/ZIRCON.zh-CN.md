@@ -2,7 +2,7 @@
 
 [English](ZIRCON.md) | [简体中文](ZIRCON.zh-CN.md)
 
-本项目为 Redmi Note 13 Pro+（zircon）的实验适配，当前完整同步至 [kirklin/skyward](https://github.com/kirklin/skyward) 的 `43ec6da19402cf344b966bbb8c85c04fd2ffdcad`（0.5.1）。同步范围见 [上游功能记录](UPSTREAM.md)，来源固定在 [UPSTREAM.toml](../UPSTREAM.toml)。最初适配参考 pearl-skyward 的 `d1d349481248e32a43bed7a1bfcd1124840beba8`；构建继续使用提供的 OS3.0.305.0.WNOCNXM `boot.img` 和 `vendor_boot.img`。
+本项目为 Redmi Note 13 Pro+（zircon）的实验适配，当前完整同步至 [kirklin/skyward](https://github.com/kirklin/skyward) 的 `0fce28de9b520be712ba27d299f92a84df6d4258`（0.6.1）。同步范围见 [上游功能记录](UPSTREAM.md)，来源固定在 [UPSTREAM.toml](../UPSTREAM.toml)。最初适配参考 pearl-skyward 的 `d1d349481248e32a43bed7a1bfcd1124840beba8`；构建继续使用提供的 OS3.0.305.0.WNOCNXM `boot.img` 和 `vendor_boot.img`。
 
 设备配置在 [devices/zircon.toml](../devices/zircon.toml)，输入镜像的版本、哈希和头部参数在 [devices/zircon-stock.json](../devices/zircon-stock.json)。构建保留原厂内核，通过替换 vendor_boot 中的 recovery 程序运行 Skyward。
 
@@ -40,7 +40,7 @@ NDK 自带的 clang 用于 Android 交叉编译；打包器由本机 Rust 编译
   --boot /path/to/boot.img
 ```
 
-构建脚本会先核对两份输入的 SHA-256，再编译 `skyward-pack`、ARM64 `skyward` 和静态 `system-init`，然后打包、验证并生成 ZIP。产物在 `out/zircon/`，名称含 `zircon`、原厂版本和 `experimental`，同时输出 `SHA256SUMS`、`verification.json`、`BUILDINFO.json` 与 `SOURCE.txt`。构建报告和 ZIP 同时记录上游 0.5.1 的基线。构建读取指定输入，不修改原文件。
+构建脚本会先核对两份输入的 SHA-256，再编译 `skyward-pack`、ARM64 `skyward` 和静态 `system-init`，然后打包、验证并生成 ZIP。产物在 `out/zircon/`，名称含 `zircon`、原厂版本和 `experimental`，同时输出 `SHA256SUMS`、`verification.json`、`BUILDINFO.json` 与 `SOURCE.txt`。构建报告和 ZIP 同时记录上游 0.6.1 的基线。构建读取指定输入，不修改原文件。
 
 手动运行 Cargo 前，在仓库目录执行 `source scripts/env.sh`。环境脚本支持当前的 zsh，也可由构建脚本在 bash 中加载。其他机器可将 NDK 放在常见 SDK 目录，或设置 `ANDROID_NDK_HOME`。
 
@@ -65,7 +65,18 @@ NDK 自带的 clang 用于 Android 交叉编译；打包器由本机 Rust 编译
 
 与 pearl 配置相比，这里使用 zircon 的机型、分辨率和分区备份列表，并允许 servicemanager 重新读取发布的服务描述。原厂恢复模式已经加载屏幕、触摸等驱动，初版无需额外加载 pearl 的 haptic 或 WLAN 模块。
 
-480 DPI 是恢复镜像通用 HAL 属性块提供的初始 UI 值，尚未核对安装系统的设备 overlay。圆角、状态栏、Wi-Fi、震动控制与 TEE 辅助服务参数没有从 pearl 复制过来。
+480 DPI 是恢复镜像通用 HAL 属性块提供的初始 UI 值，尚未核对安装系统的设备 overlay。圆角、状态栏和震动控制待适配。
+
+## MiTEE 与 Wi-Fi
+
+同版原厂固件的 init 脚本和 VINTF 清单指定了 MiTEE KeyMint 2.0 和 Gatekeeper 1.0。
+原厂 recovery 加载 tee、mitee 模块，Skyward 为 TEE 和 RPMB 节点设置访问权限，
+在密钥服务前启动 tee-supplicant，并从已安装系统加载 VNDK 33。
+
+打开 Wi-Fi 时，Skyward 只读挂载 nvdata 以读取校准信息，加载 conninfra 并运行
+conninfra_loader。等到 `vendor.connsys.driver.ready=yes` 后加载
+`wlan_drv_gen4m_6886`，由 wlan_assistant 通过 wmtWifi 写入校准信息。
+原厂 supplicant 使用 AIDL。QEMU 预览通过显式参数启用模拟 Wi-Fi。
 
 ## 离线验证与实机边界
 
@@ -77,7 +88,7 @@ NDK 自带的 clang 用于 Android 交叉编译；打包器由本机 Rust 编译
 - 安装命令链接到 recovery，恢复模式属性已设置，AVB footer 与 vendor_boot 的 SHA-256 描述符一致。
 - ZIP 可完整解压，其中的镜像哈希与裸镜像一致。
 
-镜像离线验证检查 64 MiB 分区布局、206 个内核模块及 1117 个保留的原厂条目。0.5.1 同步版本通过 946 项主机工作区测试，包含 zircon 原厂 fstab 加密识别回归测试和上游功能测试：
+镜像离线验证检查 64 MiB 分区布局、206 个内核模块及 1117 个保留的原厂条目。0.6.1 同步版本通过 1186 项主机工作区测试，包含 zircon 原厂 fstab 加密识别回归测试和上游功能测试：
 
 ```sh
 cargo test --locked --workspace
@@ -86,7 +97,7 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 
 镜像的实际哈希见 `out/zircon/SHA256SUMS`，结构与二进制检查结果见 `out/zircon/verification.json`，源码提交和工具链见 `out/zircon/BUILDINFO.json`。发布附件同时提供这些报告。
 
-这些检查证明构建与打包通过，不代替实机启动。初版尚未验证显示／触摸实际表现、ADB／MTP、Wi-Fi、震动、FBE 解密、刷包、备份恢复和双系统。Wi-Fi 和震动配置暂未启用；解密代码保留，但所需的 vendor/odm 服务还未针对这个版本核对。目标是 `vendor_boot` 分区，该镜像不能作为普通内核 boot.img 直接用于 `fastboot boot`。
+这些检查证明构建与打包通过，不代替实机启动。初版尚未验证显示／触摸实际表现、ADB／MTP、Wi-Fi、震动、FBE 解密、刷包、备份恢复和双系统。震动控制待适配。目标是 `vendor_boot` 分区，该镜像不能作为普通内核 boot.img 直接用于 `fastboot boot`。
 
 ## 本地原厂镜像支持
 

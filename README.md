@@ -3,15 +3,15 @@
 **English** | [简体中文](README.zh-CN.md)
 
 An experimental port of the Rust-based Skyward recovery for **Redmi Note 13
-Pro+ (`zircon`)**, synchronized with the complete **Skyward 0.5.1** source from
+Pro+ (`zircon`)**, synchronized with the complete **Skyward 0.6.1** source from
 [kirklin/skyward](https://github.com/kirklin/skyward). It is built from the supplied
 **OS3.0.305.0.WNOCNXM** stock boot and vendor_boot images and preserves their
 kernel, device tree and recovery drivers.
 
-**Current release: `v0.5.1-alpha.2`. Built and verified offline; not boot-tested
+**Local build: `v0.6.1-alpha.1`. Built and verified offline; not boot-tested
 on a phone.**
 
-[Download the alpha](https://github.com/Eason206/zircon-skyward/releases/tag/v0.5.1-alpha.2)
+[Published builds](https://github.com/Eason206/zircon-skyward/releases)
 · [Build and validation notes](docs/ZIRCON.md)
 · [Device configuration](devices/zircon.toml)
 · [QEMU preview and simulated Wi-Fi](docs/QEMU.md)
@@ -19,7 +19,7 @@ on a phone.**
 ## Upstream functionality
 
 The full upstream main branch is merged through commit
-`43ec6da19402cf344b966bbb8c85c04fd2ffdcad`. [UPSTREAM.toml](UPSTREAM.toml)
+`0fce28de9b520be712ba27d299f92a84df6d4258`. [UPSTREAM.toml](UPSTREAM.toml)
 pins that baseline; [the sync notes](docs/UPSTREAM.md) map the features and device requirements.
 
 - Dual boot, system switching, A/B slot control and automatic recovery restoration after installing a ROM.
@@ -43,7 +43,7 @@ These are the synchronized implementations. Device-specific availability is desc
 | Target partition | vendor_boot, 64 MiB, Android header v4 |
 | Display | 1220 × 2712; initial UI density 480 DPI |
 | Stock recovery modules | N16U panel, mediatek-drm, goodix_core, xiaomi_touch |
-| Source license | GPL-3.0-or-later |
+| Source license | AGPL-3.0-or-later |
 
 The `:13/` stock fingerprints describe vendor/recovery properties, not the
 Android version of the complete installed system. Input identities and hashes
@@ -58,7 +58,7 @@ are recorded in [devices/zircon-stock.json](devices/zircon-stock.json).
 | Original DTB, init, adbd, policy, libraries and 206 kernel modules | Preserved and checked |
 | Display and touch | Stock drivers prepared; phone behavior untested |
 | ADB and MTP | Included; phone behavior untested |
-| Wi-Fi and haptic configuration | Phone configuration pending; QEMU has labelled Wi-Fi simulation |
+| Wi-Fi and haptic configuration | MT6886 Wi-Fi configured, awaiting a phone test. Haptics pending. |
 | Visible QEMU preview | Correct phone image, scan, password connection and forgetting checked; see [notes](docs/QEMU.md) |
 | FBE decryption, flashing, backup/restore and dual boot | Full upstream implementations included; device validation pending |
 
@@ -69,17 +69,16 @@ without phone-side authorization.
 
 ## Download and verify
 
-Download the ZIP, `SHA256SUMS`, `verification.json` and `BUILDINFO.json` from
-[Releases](https://github.com/Eason206/zircon-skyward/releases). Extract the ZIP to
+Use the files in the build output directory. Extract the ZIP to
 obtain the 64 MiB `.img` and check both the ZIP and image against SHA256SUMS:
 
 ```sh
-unzip skyward-v0.5.1-alpha.2-zircon-OS3.0.305.0.WNOCNXM-experimental.zip
+unzip skyward-v0.6.1-alpha.1-zircon-OS3.0.305.0.WNOCNXM-experimental.zip
 shasum -a 256 -c SHA256SUMS
 ```
 
-The release is marked as a **pre-release**. GitHub's stable `releases/latest`
-endpoint excludes it. Skyward's update source for this port is this repository.
+GitHub's stable `releases/latest`
+endpoint excludes prereleases. Skyward's update source for this port is this repository.
 
 ## Build
 
@@ -111,7 +110,7 @@ preserved components and remaining device work.
 
 ## Tests and CI
 
-The release candidate passed **941 workspace tests**, including the stock zircon
+The release candidate passed **1186 workspace tests**, including the stock zircon
 encryption regression and the upstream installation, backup and UI tests. The full test and lint commands are:
 
 ```sh
@@ -126,12 +125,12 @@ inputs. Releases attach separately verified builds from those inputs.
 ## Credits and license
 
 Synchronized with [kirklin/skyward](https://github.com/kirklin/skyward)
-at `43ec6da19402cf344b966bbb8c85c04fd2ffdcad` (0.5.1). The initial zircon port
+at `0fce28de9b520be712ba27d299f92a84df6d4258` (0.6.1). The initial zircon port
 used [mytiantian001/pearl-skyward](https://github.com/mytiantian001/pearl-skyward)
 at `d1d349481248e32a43bed7a1bfcd1124840beba8`. Upstream source history and
 copyright notices are retained. The zircon port is maintained by
 [Eason206](https://github.com/Eason206).
 
-Skyward source is licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE) and
+Skyward source is licensed under **AGPL-3.0-or-later**. See [LICENSE](LICENSE) and
 [NOTICE.md](NOTICE.md) for source attribution and separately licensed fonts and
 stock vendor components.

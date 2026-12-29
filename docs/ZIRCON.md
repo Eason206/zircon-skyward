@@ -3,8 +3,8 @@
 [English](ZIRCON.md) | [简体中文](ZIRCON.zh-CN.md)
 
 This experimental Redmi Note 13 Pro+ (`zircon`) port includes the complete
-Skyward 0.5.1 source from `kirklin/skyward` at
-`43ec6da19402cf344b966bbb8c85c04fd2ffdcad`. [UPSTREAM.toml](../UPSTREAM.toml)
+Skyward 0.6.1 source from `kirklin/skyward` at
+`0fce28de9b520be712ba27d299f92a84df6d4258`. [UPSTREAM.toml](../UPSTREAM.toml)
 pins the baseline, and [the sync notes](UPSTREAM.md) list the functionality.
 The initial port used `mytiantian001/pearl-skyward` at
 `d1d349481248e32a43bed7a1bfcd1124840beba8`. Builds continue to use the two supplied
@@ -81,8 +81,19 @@ The stock recovery already loads the panel and touch modules, so no
 pearl-specific WLAN or haptic module is requested.
 
 480 DPI is an initial UI value from the recovery's generic HAL property block.
-The installed system's overlays were not supplied. Rounded-corner, status-bar,
-WLAN, haptic-control and TEE-helper parameters still need device-specific work.
+Rounded corners, status bar and haptics still need device-specific validation.
+
+## MiTEE and WLAN
+
+The OS3.0.305.0.WNOCNXM vendor init scripts and manifests identify MiTEE
+KeyMint 2.0 and Gatekeeper 1.0. Recovery loads tee and mitee from the stock
+ramdisk, gives the TEE and RPMB nodes to system and starts tee-supplicant
+before the key services. The installed system supplies VNDK 33.
+
+Enabling Wi-Fi mounts nvdata read-only for calibration. The conninfra loader
+runs once and reports readiness before wlan_drv_gen4m_6886 loads. The WLAN
+assistant supplies calibration through wmtWifi. The vendor supplicant uses AIDL.
+QEMU uses the simulated radio only when explicitly requested.
 
 ## Offline verification
 
@@ -103,7 +114,7 @@ cargo test --locked --workspace
 cargo clippy --locked --workspace --all-targets -- -D warnings
 ```
 
-All **946 host workspace tests** passed for this release candidate, including
+All **1186 host workspace tests** passed for this release candidate, including
 the stock zircon fstab regression and upstream functionality tests. Release assets contain
 `verification.json`, `BUILDINFO.json` and `SHA256SUMS` for the published build.
 
@@ -112,9 +123,7 @@ the stock zircon fstab regression and upstream functionality tests. Release asse
 Offline verification establishes that the image was built and packed correctly.
 It does not establish phone compatibility. Boot, display/touch, ADB/MTP, Wi-Fi,
 haptics, FBE decryption, flashing, backup/restore and dual boot have not been
-tested on a phone. WLAN and haptic configuration are not enabled in this alpha;
-decryption code remains present, with this build's vendor/odm services still to
-be mapped and checked.
+tested on a phone. Haptic control is still pending.
 
 The target partition is **vendor_boot**. This is not a kernel boot image that can
 be passed directly to `fastboot boot`. ADB in recovery is a root shell without

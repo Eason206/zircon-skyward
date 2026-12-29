@@ -108,7 +108,7 @@ source = (f'Skyward for zircon v{version}\nSource / 源码: {repository}/tree/v{
           f'Commit / 提交: {revision or "source archive; commit unknown"}\n'
           f'Upstream / 上游: {upstream["repository"]}/commit/{upstream["revision"]}\n'
           f'Upstream version / 上游版本: {upstream["version"]}\n'
-          'License / 许可: GPL-3.0-or-later; see LICENSE and NOTICE.md.\n')
+          'License / 许可: AGPL-3.0-or-later; see LICENSE and NOTICE.md.\n')
 (image.parent / 'SOURCE.txt').write_text(source)
 readme = (f'Skyward for zircon v{version} — experimental alpha / 实验版\n'
           f'Stock / 原厂版本: {report["stock_version"]}\n'

@@ -1,12 +1,12 @@
-# Skyward 0.5.1 sync / 上游功能同步
+# Skyward 0.6.1 sync / 上游功能同步
 
 [English](#english) | [简体中文](#简体中文)
 
 ## 简体中文
 
 本次将 [kirklin/skyward](https://github.com/kirklin/skyward) 的完整 main 分支合并到
-zircon 适配，固定至 `43ec6da19402cf344b966bbb8c85c04fd2ffdcad`（0.5.1），同步日期为
-2026-11-24。来源记录在 [UPSTREAM.toml](../UPSTREAM.toml)，构建报告和发布 ZIP 也携带该记录。
+zircon 适配，固定至 `0fce28de9b520be712ba27d299f92a84df6d4258`（0.6.1），同步日期为
+2026-12-29。来源记录在 [UPSTREAM.toml](../UPSTREAM.toml)，构建报告和发布 ZIP 也携带该记录。
 
 | 功能 | 同步范围 |
 | --- | --- |
@@ -20,7 +20,7 @@ zircon 适配，固定至 `43ec6da19402cf344b966bbb8c85c04fd2ffdcad`（0.5.1）�
 | 界面与设备信息 | 15 种语言、浅色／深色主题、电池与设备信息、跟随系统时区和 62 个时区的选择 |
 | 构建与测试 | Rust 1.100.0、上游依赖使用检查、全部工作区测试；保留上游设备配置和服务 fixture |
 
-本次接入上游全部 19 个新提交。上游新增代码与功能均进入工作区；原有 zircon
+本次接入上游全部 50 个新提交。上游新增代码与功能均进入工作区；原有 zircon
 配置、原厂镜像 SHA-256 检查、vendor_boot 识别与重新刷入、BinderFS 初始化，以及
 本仓库的更新源继续使用。原来的 pearl 参考历史保留在 Git 中。
 
@@ -30,24 +30,23 @@ zircon 的原厂 `fstab.mt6886` 指定了 `fileencryption` 与 `keydirectory`，
 这一行为。
 
 设备配置和功能验证状态见 [zircon 编译说明](ZIRCON.zh-CN.md)。当前输入仍为先前确认的
-两份 OS3.0.305.0.WNOCNXM 原厂 boot/vendor_boot 镜像。Wi-Fi 和震动配置尚未启用；
-FBE 解密、刷包、备份恢复和双系统在 zircon 上仍待实机验证。上游完整的软件实现已经
-包含，手机的 vendor/odm 服务、驱动和硬件可用情况须按同版本固件核对。
+两份 OS3.0.305.0.WNOCNXM 原厂 boot/vendor_boot 镜像。已根据同版固件配置 MiTEE 和 Wi-Fi。
+FBE 解密、联网、刷包、备份恢复和双系统仍待实机验证。震动控制待适配。
 
 查看当前源码包含同步基线：
 
 ```sh
-git merge-base --is-ancestor 43ec6da19402cf344b966bbb8c85c04fd2ffdcad HEAD
+git merge-base --is-ancestor 0fce28de9b520be712ba27d299f92a84df6d4258 HEAD
 ```
 
-GitHub Actions 会检查这一关系和版本信息，再验证配置。发布版本为
-`v0.5.1-alpha.1`，其 `BUILDINFO.json` 同时记录本仓库提交和上游基线。
+GitHub Actions 会检查这一关系和版本信息，再验证配置。构建版本为
+`v0.6.1-alpha.1`，其 `BUILDINFO.json` 同时记录本仓库提交和上游基线。
 
 ## English
 
 The complete [kirklin/skyward](https://github.com/kirklin/skyward) main branch is merged
-into the zircon port through `43ec6da19402cf344b966bbb8c85c04fd2ffdcad` (0.5.1),
-as of 2026-11-24. [UPSTREAM.toml](../UPSTREAM.toml), the build report and the release
+into the zircon port through `0fce28de9b520be712ba27d299f92a84df6d4258` (0.6.1),
+as of 2026-12-29. [UPSTREAM.toml](../UPSTREAM.toml), the build report and the release
 ZIP record that baseline.
 
 | Feature | Synced scope |
@@ -62,7 +61,7 @@ ZIP record that baseline.
 | UI and device information | All 15 languages, light/dark themes, battery/device information, installed-system time-zone detection and 62 time zones |
 | Builds and regression coverage | Rust 1.100.0, upstream dependency checks and full workspace tests; upstream device configurations and service fixtures |
 
-All 19 new upstream commits are included. The port retains its zircon configuration,
+All 50 new upstream commits are included. The port retains its zircon configuration,
 stock SHA-256 checks, vendor_boot detection/retention, BinderFS startup and release
 repository. The original pearl reference history is retained.
 
@@ -72,10 +71,10 @@ prefers an explicitly named cipher elsewhere in the table, and retains upstream'
 plain-data support. A regression test reads the stock userdata entry.
 
 See [the zircon build notes](ZIRCON.md) for device validation. Builds still use the
-two supplied OS3.0.305.0.WNOCNXM stock inputs. WLAN and haptic configuration are not
-enabled; FBE, flashing, backup/restore and dual boot still require zircon phone tests
-and matching vendor/odm service and driver validation.
+two supplied OS3.0.305.0.WNOCNXM stock inputs. MiTEE and WLAN are configured from the matching firmware.
+FBE, WLAN, flashing, backup/restore and dual boot still require zircon phone tests.
+Haptic controls remain pending.
 
 CI verifies that the pinned upstream commit is an ancestor of the build, and checks
-version/configuration consistency. Release `v0.5.1-alpha.1` records both the port
+version/configuration consistency. Build `v0.6.1-alpha.1` records both the port
 commit and upstream baseline in `BUILDINFO.json`.

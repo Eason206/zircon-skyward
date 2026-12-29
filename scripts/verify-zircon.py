@@ -206,6 +206,8 @@ def verify(args):
     if args.image:
         require(args.binary and args.system_init, "Packed image checks need --binary and --system-init")
         built = vendor_boot(args.image)
+        require(section(built["vbmeta"], 112, 8) == section(stock["vbmeta"], 112, 8),
+                "Packed AVB rollback index differs from stock")
         require(len(built["data"]) == len(stock["data"]), "Packed partition size changed")
         for name in ("header", "dtb", "table_identity", "bootconfig"):
             require(built[name] == stock[name], f"Packed {name} differs from stock")
@@ -232,7 +234,7 @@ def verify(args):
             require(packed[command]["data"] == b"recovery" and packed[command]["metadata"][0] & 0o170000 == 0o120000,
                     f"Install command is not a link to recovery: {command}")
         new_props = properties(packed["prop.default"]["data"])
-        for name, value in {"ro.secure": "0", "ro.adb.secure": "0", "ro.debuggable": "1"}.items():
+        for name, value in {**cfg.get("properties", {}), "ro.secure": "0", "ro.adb.secure": "0", "ro.debuggable": "1"}.items():
             require(new_props.get(name) == value, f"Recovery property is missing: {name}={value}")
         for name in ("ro.build.version.release", "ro.build.version.security_patch", "ro.vendor.build.security_patch"):
             require(name not in new_props, f"Recovery still pins the installed system's {name}")

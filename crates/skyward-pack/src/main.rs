@@ -157,7 +157,13 @@ fn main() -> Result<()> {
                 Image::Boot(_) => "recovery",
                 Image::Vendor(_) => "vendor_boot",
             };
-            let footed = avb::footed(&bytes, partition, size, &Sha256::digest(&bytes))?;
+            // The bootloader holds the rollback index of each partition
+            // against the one stored on the phone: the stock recovery set
+            // the bar the built recovery has to keep up with, as an index
+            // below it is refused as a rollback even unlocked.
+            let rollback_index = avb::stock_rollback_index(&std::fs::read(&stock).with_context(|| format!("read {}", stock.display()))?)
+                .with_context(|| format!("{} has no vbmeta image the rollback index is read of", stock.display()))?;
+            let footed = avb::footed(&bytes, partition, size, &Sha256::digest(&bytes), rollback_index)?;
             std::fs::write(&out, &footed).with_context(|| format!("write {}", out.display()))?;
             println!(
                 "wrote {} ({} bytes of image, {} bytes in all, ending in an unsigned {partition} footer)",
@@ -270,8 +276,8 @@ const BUILD_VERSION: [&str; 3] = ["ro.build.version.release", "ro.build.version.
 /// profiles do, only the timer slack applies here.
 const TASK_PROFILES: &[u8] = include_bytes!("task_profiles.json");
 
-/// The init rules that give the USB port file transfer beside adb, which a
-/// stock recovery does not offer.
+/// The init rules that give the USB port file transfer, beside adb or
+/// alone, which a stock recovery does not offer.
 const MTP_RC: &[u8] = include_bytes!("mtp.rc");
 
 /// A property file without the lines that set any of `names`.
